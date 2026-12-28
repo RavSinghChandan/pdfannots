@@ -1,4 +1,5 @@
 import datetime
+import re
 import typing as typ
 
 CHARACTER_SUBSTITUTIONS = {
@@ -80,6 +81,16 @@ def decode_datetime(dts: str) -> typ.Optional[datetime.datetime]:
     zi = dts.find('Z')
     if zi != -1:  # sometimes it's Z/Z0000
         dts = dts[:zi] + '+0000'
+    # Everything after the year is optional (PDF reference, section 3.8.3). Fill in the
+    # defaults first, as strptime would otherwise split the digits of a shorter date wrongly.
+    match = re.fullmatch(r'(\d{4}(?:\d\d){0,5})(.*)', dts)
+    if match is None:
+        return None
+    (digits, zone) = match.groups()
+    digits += '00000101000000'[len(digits):]
+    if re.fullmatch(r'[+-]\d\d', zone):  # the minutes of the offset may be left out too
+        zone += '00'
+    dts = digits + zone
     fmt = '%Y%m%d%H%M%S'
     # dates in PDFs are quite flaky and underspecified... so perhaps worth defensive code here
     for suf in ['%z', '']:  # sometimes timezone is missing

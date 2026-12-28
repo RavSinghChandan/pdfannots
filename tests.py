@@ -31,6 +31,16 @@ class UnitTests(unittest.TestCase):
             ("20200102030405Z0000",
              datetime(2020, 1, 2, 3, 4, 5, tzinfo=timezone.utc)),
             ("D:20101112191817", datetime(2010, 11, 12, 19, 18, 17)),
+            # fields after the year may be left out
+            ("D:201011121918", datetime(2010, 11, 12, 19, 18)),
+            ("D:2010111219", datetime(2010, 11, 12, 19)),
+            ("D:20101112", datetime(2010, 11, 12)),
+            ("D:201011", datetime(2010, 11, 1)),
+            ("D:2010", datetime(2010, 1, 1)),
+            ("D:201011121918Z", datetime(2010, 11, 12, 19, 18, tzinfo=timezone.utc)),
+            ("D:20101112191817+05'",
+             datetime(2010, 11, 12, 19, 18, 17, tzinfo=timezone(timedelta(hours=5)))),
+            ("D:2010111", None),  # half a field
         ]
         for dts, expected in datas:
             dt = pdfannots.utils.decode_datetime(dts)
